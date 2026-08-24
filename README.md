@@ -67,6 +67,10 @@ The `LocalDockerProvider` applies hardened defaults:
 - Isolated Docker network (no internet by default)
 - **No Docker socket mounting — ever**
 
+## Platform v0.56+ (Cloud Runtimes parity)
+
+Vault Cloud Runtimes (API v0.56+) add interactive shell access, guardrail governance on execution bindings, and HITL for execute intents. This Rust crate's `RuntimeSpec` includes shell access fields (migration 147 parity). Provider trait unchanged for multichain signing — chain crypto lives in Vault/Shroud (`rust-bitcoin`, `solana-sdk` v4, `xrpl-rust` 1.1.0).
+
 ## License
 
 MIT
