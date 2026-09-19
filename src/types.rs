@@ -78,7 +78,7 @@ pub struct RuntimeSpec {
     /// Port the user container listens on (default: 8000).
     #[serde(default = "default_http_port")]
     pub http_port: u16,
-    /// Public slug for `{slug}.run.1claw.xyz`.
+    /// Public slug for `{slug}.run.1claw.co`.
     pub slug: Option<String>,
     /// Inbound authentication mode when exposed.
     #[serde(default = "default_inbound_auth")]

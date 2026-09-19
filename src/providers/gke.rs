@@ -36,7 +36,7 @@ impl Default for GkeConfig {
             node_pool_label: "runtimes".to_string(),
             runtime_class: "gvisor".to_string(),
             sidecar_image: "ghcr.io/1clawai/1claw-shroud-sidecar:latest".to_string(),
-            base_domain: "run.1claw.xyz".to_string(),
+            base_domain: "run.1claw.co".to_string(),
         }
     }
 }
