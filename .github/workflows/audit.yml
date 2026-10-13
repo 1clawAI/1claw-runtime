@@ -1,0 +1,69 @@
+name: Audit
+
+# This crate had no CI and no committed Cargo.lock.
+#
+# Both halves matter and they are the same problem. Without a lock file, every
+# build and every scanner resolves dependencies independently, so "is this crate
+# affected by advisory X" has no single answer -- a local `cargo audit` and a
+# Dependabot/Aikido scan can legitimately disagree, and neither is wrong. With a
+# lock, there is one resolution and one answer.
+#
+# Measured when the lock was first generated (2026-10-12): 0 vulnerabilities and
+# 4 unmaintained warnings, all reached through `kube 0.98` -- backoff, instant,
+# rustls-pemfile and unsafe-libyaml (via serde_yaml). Those are recorded in
+# .cargo/audit.toml with the reason, rather than left to fail the build daily.
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+    schedule:
+        # Weekly. An advisory published on a Tuesday should not wait for someone
+        # to push.
+        - cron: "0 6 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    audit:
+        name: cargo audit
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+            - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable as of 2026-10-12
+
+            - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+
+            # The lock must be committed and current. A `cargo audit` against a
+            # lock regenerated on the fly audits whatever resolved today, which
+            # is not what a build would use.
+            - name: The committed Cargo.lock must be up to date
+              run: |
+                  set -euo pipefail
+                  if [[ ! -f Cargo.lock ]]; then
+                    echo "::error::Cargo.lock is not committed. Without it, every build and every scanner resolves independently and 'are we affected' has no single answer."
+                    exit 1
+                  fi
+                  cargo metadata --locked --format-version 1 >/dev/null || {
+                    echo "::error::Cargo.lock is out of date with Cargo.toml. Run 'cargo generate-lockfile' and commit it."
+                    exit 1
+                  }
+
+            - name: cargo audit
+              run: |
+                  set -euo pipefail
+                  cargo install cargo-audit --locked --quiet
+                  # --deny warnings is deliberately NOT set: the four
+                  # unmaintained crates reached via kube 0.98 are recorded in
+                  # .cargo/audit.toml, and a build that fails every day on a
+                  # known, triaged condition is a build everyone learns to
+                  # ignore. A genuine vulnerability still fails this step.
+                  cargo audit
+
+            - name: cargo check
+              run: cargo check --locked --all-targets

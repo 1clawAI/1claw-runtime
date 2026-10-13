@@ -1,0 +1,22 @@
+# Known advisories in transitive dependencies with no available fix.
+#
+# Every one of these arrives through `kube 0.98`, which is several majors behind
+# (4.2.0 is current). Bumping it is a real piece of work -- k8s-openapi 0.23 ->
+# 0.28 comes with it -- and is tracked separately; until then these four are
+# triaged rather than silently failing the audit every day.
+#
+# All four are "unmaintained", not "vulnerable": no advisory here describes an
+# exploitable flaw. Review on each kube bump and delete whatever drops out.
+
+[advisories]
+ignore = [
+    # backoff — unmaintained. Reached via kube-client's retry logic.
+    "RUSTSEC-2025-0012",
+    # instant — unmaintained, superseded by web-time. Pulled in by backoff.
+    "RUSTSEC-2024-0384",
+    # rustls-pemfile — unmaintained; the functionality moved into rustls-pki-types.
+    "RUSTSEC-2025-0134",
+    # unsafe-libyaml — unmaintained, via serde_yaml 0.9.34+deprecated, via
+    # kube-client. serde_yaml itself is deprecated upstream.
+    "RUSTSEC-2024-0449",
+]
